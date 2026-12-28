@@ -146,8 +146,12 @@
   .man-form input,.man-form select,.tbl input.cell{ font-family:inherit; font-size:12px; border:1px solid var(--border); border-radius:6px; padding:5px 8px; color:var(--text); background:#fff; }
   .tbl input.cell{ width:64px; text-align:center; } .tbl input.cell.wide{ width:150px; text-align:left; }
   .pill{ font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:10px; white-space:nowrap; }
-  .pill.in{ background:#F0ECFA; color:#5B3FA8; } .pill.out{ background:#EAF1FF; color:#35578C; } .pill.leave{ background:#FDEDE8; color:#C6431E; } .pill.study{ background:#E6F7F2; color:#16876F; }
+  .pill.in{ background:#F0ECFA; color:#5B3FA8; } .pill.out{ background:#EAF1FF; color:#35578C; } .pill.leave{ background:#FDEDE8; color:#C6431E; } .pill.study{ background:#E6F7F2; color:#16876F; } .pill.ended{ background:#EEF0F3; color:#667085; }
   .soon, table.tbl td.soon{ color:var(--neg) !important; font-weight:700; }
+  .kpi.clickable{ cursor:pointer; transition:box-shadow .15s, transform .15s; }
+  .kpi.clickable:hover{ box-shadow:0 4px 14px rgba(16,24,40,.10); transform:translateY(-1px); }
+  .card{ transition:box-shadow .3s; }
+  .card.flash-card{ box-shadow:0 0 0 3px #35578C, 0 8px 22px rgba(53,87,140,.28); }
   .kpi.split{ display:flex; padding:0; flex:1.6; min-width:340px; }
   .kpi.split .half{ flex:1; padding:16px 20px; }
   .kpi.split .half + .half{ border-left:2px dashed #C9D3E3; }
@@ -178,6 +182,25 @@
   .delbtn{ font-size:11px; color:var(--mute); background:none; border:none; cursor:pointer; }
   table.tbl td.left, table.tbl th.left{ text-align:left; }
   @media (max-width:900px){ .w-half{ width:100%; } }
+.dt-table{ border-collapse:separate !important; border-spacing:0 5px; }
+.dt-table th{ background:none !important; }
+.dt-table td{ padding:6px 8px; border-bottom:none !important; }
+.dt-table .dt-n{ font-weight:800; color:var(--dark); }
+.dt-table tr.dt-grp td{ background:#EEF1FA; cursor:pointer; font-weight:700; }
+.dt-table tr.dt-grp td:first-child{ border-radius:8px 0 0 8px; } .dt-table tr.dt-grp td:last-child{ border-radius:0 8px 8px 0; }
+.dt-table tr.dt-grp .dt-bar{ background:#fff; }
+.dt-table tr.dt-grp:hover td{ background:#E5EAF7; }
+.dt-arrow{ display:inline-block; width:16px; color:#7C5FD1; font-size:11px; }
+.dt-cnt{ font-weight:500; color:#667085; font-size:11px; }
+.dt-table tr.dt-child td.lbl{ padding-left:34px; font-weight:600; }
+.dt-hide{ display:none; }
+.dt-btn{ font-family:inherit; font-size:11px; border:1px solid var(--border); border-radius:6px; padding:3px 9px; color:#5B6B86; margin-left:10px; background:#fff; cursor:pointer; }
+.barrow .num:has(.pct){ width:92px; white-space:nowrap; }
+.barrow .num .pct{ font-size:11px; color:var(--sub); font-weight:500; }
+.dt-bar{ position:relative; height:26px; border-radius:6px; background:#F3F6FB; }
+.dt-fill{ position:absolute; left:0; top:0; bottom:0; border-radius:6px; background:#C9DBF3; }
+.dt-val{ position:relative; line-height:26px; color:var(--dark); font-size:12px; }
+.dt-foot td{ border-top:1px solid var(--border) !important; padding-top:10px; font-weight:800; color:var(--dark); }
 </style>
 </head>
 <body>
@@ -208,12 +231,12 @@
   </div>
 
   <div class="kpi-row" id="kpiRowPart1">
-    <div class="kpi"><div class="label">우주사업부 재직 인원</div><div class="value" id="kpiTotal"><span id="kpiTotalNum">-</span><sup id="kpiTotalDiff" style="font-size:0.42em;margin-left:5px;font-weight:700;"></sup></div><span class="chip neutral" id="kpiTotalChip">당월 CSV 업로드 대기중</span></div>
-    <div class="kpi"><div class="label">발령 · 변동 건수</div><div class="value" id="kpiChanges">-</div><span class="chip neutral" id="kpiChangesChip">전월/당월 CSV 필요</span></div>
-    <div class="kpi"><div class="label">평균 근속연수</div><div class="value" id="kpiTenure">-</div><span class="chip neutral" id="kpiTenureChip">그룹입사일 기준 · 임원 제외</span></div>
+    <div class="kpi clickable" onclick="jumpToCard('cardDept')" title="클릭하면 해당 카드로 이동"><div class="label">우주사업부 재직 인원</div><div class="value" id="kpiTotal"><span id="kpiTotalNum">-</span><sup id="kpiTotalDiff" style="font-size:0.42em;margin-left:5px;font-weight:700;"></sup></div><span class="chip neutral" id="kpiTotalChip">당월 CSV 업로드 대기중</span></div>
+    <div class="kpi clickable" onclick="jumpToCard('cardFlow')" title="클릭하면 해당 카드로 이동"><div class="label">발령 · 변동 건수</div><div class="value" id="kpiChanges">-</div><span class="chip neutral" id="kpiChangesChip">전월/당월 CSV 필요</span></div>
+    <div class="kpi clickable" onclick="jumpToCard('cardDeptTable')" title="클릭하면 해당 카드로 이동"><div class="label">평균 근속연수</div><div class="value" id="kpiTenure">-</div><span class="chip neutral" id="kpiTenureChip">그룹입사일 기준 · 임원 제외</span></div>
   </div>
   <div class="kpi-row" id="kpiRowPart2" style="display:none;">
-    <div class="kpi"><div class="label">전사 재직 인원</div><div class="value" id="kpiTotalAll">-</div><span class="chip neutral" id="kpiTotalAllChip">당월 CSV 업로드 대기중</span></div>
+    <div class="kpi clickable" onclick="jumpToCard('cardBuHead')" title="클릭하면 해당 카드로 이동"><div class="label">전사 재직 인원</div><div class="value" id="kpiTotalAll">-</div><span class="chip neutral" id="kpiTotalAllChip">당월 CSV 업로드 대기중</span></div>
     <div class="kpi"><div class="label">평균 근속연수</div><div class="value" id="kpiTenureAll">-</div><span class="chip neutral" id="kpiTenureAllChip">그룹입사일 기준 · 임원 제외</span></div>
   </div>
 
@@ -223,7 +246,7 @@
   <div id="part1">
     <div class="part-banner"><div class="t">PART 1 · 우주사업부 현황</div><div class="s">말일자 기준 재직인원만 집계</div></div>
     <div class="card w-full" style="margin-bottom:14px;"><div class="card-title"><span class="tab"></span><h2>인원 검색</h2><i class="info-dot" onclick="toggleHint('psHint')">i</i></div>
-      <div class="search-hint" id="psHint">이름 또는 사번으로 검색합니다. 원소속부서가 우주사업부인 인원만 검색되며, 동명이인은 부서·직급 필터로 구분하세요.</div>
+      <div class="search-hint" id="psHint" style="display:block;">이름 또는 사번으로 검색합니다. 동명이인은 부서, 직급 필터로 구분 가능합니다.</div>
       <div class="search-row">
         <input id="psQuery" class="ps-input" type="search" placeholder="이름을 입력하세요" onkeydown="if(event.key==='Enter')renderPersonSearch(false)">
         <button type="button" class="ps-btn" onclick="renderPersonSearch(false)">검색</button>
@@ -236,7 +259,7 @@
       </div>
       <div id="psResult" class="card-body"></div></div>
     <div class="grid">
-      <div class="card w-half"><div class="card-title"><span class="tab"></span><h2>인력증감내역</h2><span class="note">전월/당월 명부 비교</span></div>
+      <div class="card w-half" id="cardFlow"><div class="card-title"><span class="tab"></span><h2>인력증감내역</h2><span class="note">전월/당월 명부 비교</span></div>
         <div id="flowContent" class="card-body"><div class="empty-state">전월·당월 명부 CSV를 모두 올리면 표시됩니다</div></div></div>
 
       <div class="card w-half"><div class="card-title"><span class="tab" style="background:var(--pos)"></span><h2>채용 · 퇴직</h2><span class="note" id="changeNote1">전월/당월 명부 비교</span></div>
@@ -248,14 +271,14 @@
       <div class="card w-half"><div class="card-title"><span class="tab" style="background:var(--pos)"></span><h2>전배 · 조직개편 · 직급변동 · 사업장이동 · 근무지이동</h2><span class="note" id="changeNote3">전월/당월 명부 비교</span></div>
         <div id="changeContent3" class="card-body"><div class="empty-state">전월·당월 명부 CSV를 모두 올리면 표시됩니다</div></div></div>
 
-      <div class="card w-half"><div class="card-title"><span class="tab"></span><h2>부서별 인원현황</h2><span class="note" id="deptNote">조직명 기준</span></div>
+      <div class="card w-half" id="cardDept"><div class="card-title"><span class="tab"></span><h2>부서별 인원현황</h2><span class="note" id="deptNote">조직명 기준</span></div>
         <div id="deptContent" class="card-body"><div class="empty-state">당월 명부 CSV를 올리면 표시됩니다</div></div></div>
 
       <div class="card w-half"><div class="card-title"><span class="tab"></span><h2>사업장별 인원현황</h2><span class="note" id="siteNote">사업장 클릭시 해당 사업장 소속 부서 확인 가능</span></div>
         <div id="siteContent" class="card-body"><div class="empty-state">당월 명부 CSV를 올리면 표시됩니다</div></div></div>
 
-      <div class="card w-full"><div class="card-title"><span class="tab" style="background:#7C5FD1"></span><h2>부서별 레벨 분포</h2><span class="note" id="crossNote"></span></div>
-        <div id="crosstabContent" class="card-body"><div class="empty-state">당월 명부 CSV를 올리면 표시됩니다</div></div></div>
+      <div class="card w-full" id="cardDeptTable"><div class="card-title"><span class="tab" style="background:#7C5FD1"></span><h2>부서별 현황표</h2><button type="button" class="dt-btn" id="deptToggleBtn" onclick="toggleDeptAll()">모두 펼치기</button><span class="note" id="deptTableNote"></span></div>
+        <div id="deptTableContent" class="card-body"><div class="empty-state">당월 명부 CSV를 올리면 표시됩니다</div></div></div>
 
       <div class="card w-full"><div class="card-title"><span class="tab" style="background:#7C5FD1"></span><h2>부서별 레벨 히트맵</h2><span class="note" id="pyramidNote">칸 클릭 시 명단 표시 · 진할수록 해당 레벨 비중이 큼</span></div>
         <div id="levelPyramidContent" class="card-body"><div class="empty-state">당월 명부 CSV를 올리면 표시됩니다</div></div></div>
@@ -269,9 +292,6 @@
       <div class="card w-half"><div class="card-title"><span class="tab" style="background:var(--pos)"></span><h2>조직별 학력사항</h2><span class="note" id="eduNote"></span></div>
         <div id="eduContent" class="card-body"><div class="empty-state">당월 명부 CSV를 올리면 표시됩니다</div></div></div>
 
-      <div class="card w-half"><div class="card-title"><span class="tab"></span><h2>부서별 평균 근속연수</h2><span class="note">그룹입사일 기준 · 임원 제외</span></div>
-        <div id="teamTenureContent" class="card-body"><div class="empty-state">당월 명부 CSV를 올리면 표시됩니다</div></div></div>
-
       <div class="card w-half"><div class="card-title"><span class="tab"></span><h2>근속연수별 인원현황</h2><span class="note">그룹입사일 기준 구간 · 임원 제외</span></div>
         <div id="tenureBucketContent" class="card-body"><div class="empty-state">당월 명부 CSV를 올리면 표시됩니다</div></div></div>
     </div>
@@ -281,9 +301,9 @@
   <div id="part3" style="display:none;">
     <div class="part-banner"><div class="t">PART 3 · 파견/휴직/학술연수</div></div>
     <div class="grid">
-      <div class="card w-full"><div class="card-title"><span class="tab"></span><h2>파견</h2><span class="note" id="dispNote"></span></div><div id="dispContent" class="card-body"></div></div>
-      <div class="card w-full"><div class="card-title"><span class="tab" style="background:var(--neg)"></span><h2>휴직</h2><span class="note" id="leaveNote"></span></div><div id="leaveContent" class="card-body"></div></div>
-      <div class="card w-full"><div class="card-title"><span class="tab" style="background:var(--gold)"></span><h2>학술연수</h2><span class="note" id="studyNote"></span></div><div id="studyContent" class="card-body"></div></div>
+      <div class="card w-full" id="cardDisp"><div class="card-title"><span class="tab"></span><h2>파견</h2><span class="note" id="dispNote"></span></div><div id="dispContent" class="card-body"></div></div>
+      <div class="card w-full" id="cardLeave"><div class="card-title"><span class="tab" style="background:var(--neg)"></span><h2>휴직</h2><span class="note" id="leaveNote"></span></div><div id="leaveContent" class="card-body"></div></div>
+      <div class="card w-full" id="cardStudy"><div class="card-title"><span class="tab" style="background:var(--gold)"></span><h2>학술연수</h2><span class="note" id="studyNote"></span></div><div id="studyContent" class="card-body"></div></div>
     </div>
   </div>
 
@@ -298,17 +318,17 @@
       </div>
       <div id="p4SearchResult" class="card-body"></div></div>
     <div class="grid">
-      <div class="card w-half"><div class="card-title"><span class="tab"></span><h2>월별 입사 · 퇴직</h2><span class="note">단위: 명</span></div><div id="cumChart" class="card-body"></div></div>
+      <div class="card w-half" id="cardCum"><div class="card-title"><span class="tab"></span><h2>월별 입사 · 퇴직</h2><span class="note">단위: 명</span></div><div id="cumChart" class="card-body"></div></div>
       <div class="card w-half"><div class="card-title"><span class="tab"></span><h2>월말 총 인원</h2><span class="note" id="hcNote">단위: 명</span></div><div id="hcChart" class="card-body"></div></div>
-      <div class="card w-half"><div class="card-title"><span class="tab"></span><h2>입사자 명단</h2><span class="note" id="hireNote"></span></div><div id="hireList" class="card-body"></div></div>
-      <div class="card w-half"><div class="card-title"><span class="tab" style="background:var(--neg)"></span><h2>퇴직자 명단</h2><span class="note" id="retNote"></span></div><div id="retList" class="card-body"></div></div>
+      <div class="card w-half" id="cardHire"><div class="card-title"><span class="tab"></span><h2>입사자 명단</h2><span class="note" id="hireNote"></span></div><div id="hireList" class="card-body"></div></div>
+      <div class="card w-half" id="cardRet"><div class="card-title"><span class="tab" style="background:var(--neg)"></span><h2>퇴직자 명단</h2><span class="note" id="retNote"></span></div><div id="retList" class="card-body"></div></div>
     </div>
   </div>
 
   <div id="part2" style="display:none;">
     <div class="part-banner"><div class="t">PART 2 · 전사 / 사업부별 비교</div><div class="s">말일자 기준 재직인원만 집계</div></div>
     <div class="grid">
-      <div class="card w-half"><div class="card-title"><span class="tab"></span><h2>사업부별 인원현황</h2><span class="note">전사 재직 인원 기준 · 조각 클릭 시 상세 조직 표시</span></div>
+      <div class="card w-half" id="cardBuHead"><div class="card-title"><span class="tab"></span><h2>사업부별 인원현황</h2><span class="note">전사 재직 인원 기준 · 조각 클릭 시 상세 조직 표시</span></div>
         <div id="buHeadcountContent" class="card-body"><div class="empty-state">당월 명부 CSV를 올리면 표시됩니다</div></div></div>
 
       <div class="card w-half"><div class="card-title"><span class="tab"></span><h2>사업부별 평균 연령</h2><span class="note" id="buAgeNote">한국나이 기준</span></div>
@@ -529,11 +549,12 @@ const REPORT_BASE_DATE = (function(){
 /* ===== 4. 공용 렌더 헬퍼 ===== */
 function renderBarList(containerId,data,opts={}){
   const max = opts.max || Math.max(1, ...data.map(d=>Math.abs(d.value)));
+  const pctTotal = opts.showPct ? data.reduce((a,d)=>a+d.value,0) : 0;
   const hasMark = opts.markValue != null;
   const markPct = hasMark ? Math.min(100,Math.max(0,(opts.markValue/max)*100)) : 0;
   const markTick = hasMark ? `<div class="track-mark" style="left:${markPct}%"></div>` : '';
   const rows = data.map(d=>{ const pct=Math.max(2,Math.round(Math.abs(d.value)/max*100)); const color=d.color||'var(--c1)';
-    return `<div class="barrow"><div class="name">${d.label}</div><div class="track">${markTick}<div class="fill" style="width:${pct}%; background:${color}"></div></div><div class="num">${d.value}${opts.unit||''}</div></div>`; }).join('');
+    return `<div class="barrow"><div class="name">${d.label}</div><div class="track">${markTick}<div class="fill" style="width:${pct}%; background:${color}"></div></div><div class="num">${d.value}${opts.unit||''}${opts.showPct&&pctTotal?` <span class="pct">(${Math.round(d.value/pctTotal*100)}%)</span>`:''}</div></div>`; }).join('');
   const markLegend = hasMark ? `<div class="track-mark-legend"><span class="track-mark-swatch"></span>${opts.markLabel||''}</div>` : '';
   document.getElementById(containerId).innerHTML = markLegend + rows;
 }
@@ -575,7 +596,7 @@ function renderLevelPyramidCard(containerId, rows, order, unitLabel, interactive
   const el=document.getElementById(containerId);
   if(!rows.length){ el.innerHTML = '<div class="empty-state">표시할 데이터가 없습니다</div>'; return; }
   __pyramidData[containerId] = { rows, order, unitLabel };
-  const PAL=[['#EAF1FB','#1E3358'],['#C3D8F5','#1E3358'],['#8FB4EC','#12315F'],['#4F86D9','#FFFFFF'],['#25549F','#FFFFFF']];
+  const PAL=[['#F1F4F9','#3A4A66'],['#DCE4F0','#2F3F5C'],['#B7C7DF','#223455'],['#8CA3C7','#FFFFFF'],['#5E7BA8','#FFFFFF']];
   const binOf=sh=> sh<.10?0 : sh<.20?1 : sh<.30?2 : sh<.40?3 : 4;
   const names5=['10% 미만','10~20%','20~30%','30~40%','40% 이상'];
   const legend=`<div class="hm-legend"><b>행 내 비중</b>`+PAL.map((c,i)=>`<span><i style="background:${c[0]}"></i>${names5[i]}</span>`).join('')+`<span><i class="hm-ring"></i>가장 많은 레벨</span></div>`;
@@ -669,7 +690,7 @@ function renderAllFromCurrent(){
   renderEduCard(popNE);
   renderTenureCard(popNE);
   renderTenureBuckets(popNE);
-  renderCrosstab(activeNE);
+  renderDeptTable(popNE);
   renderLevelPyramid(activeNE);
   markExecExcluded();
   renderPersonSearch();
@@ -711,7 +732,7 @@ function renderTenureBuckets(active){
     if(t<5) buckets['0~4년']++; else if(t<10) buckets['5~9년']++; else if(t<15) buckets['10~14년']++;
     else if(t<20) buckets['15~19년']++; else if(t<25) buckets['20~24년']++; else buckets['25년 이상']++;
   });
-  renderBarList('tenureBucketContent', Object.entries(buckets).map(([label,value])=>({label,value})), {unit:'명'});
+  renderBarList('tenureBucketContent', Object.entries(buckets).map(([label,value])=>({label,value,color:'#8CA3C7'})), {unit:'명', showPct:true});
 }
 
 /* 조직장 표시 - 키워드 자동인식 + 확정 오버라이드(필요시) */
@@ -827,7 +848,7 @@ function renderLevelCard(active){
   const counts={}; levels.forEach(l=>counts[l]=0);
   let total=0;
   nonExec.forEach(r=>{ const {level}=classifyJobCode(r); const nl=normalizeLevel(level); if(levels.includes(nl)){ counts[nl]++; total++; } });
-  renderBarList('levelContent', levels.map(l=>({label:LEVEL_LABELS[l], value:counts[l]})), {unit:'명'});
+  renderBarList('levelContent', levels.map(l=>({label:LEVEL_LABELS[l], value:counts[l], color:'#8CA3C7'})), {unit:'명', showPct:true});
   document.getElementById('levelNote').textContent = `L7~L3이하 총 ${total}명(정규직+계약직)`;
   return total;
 }
@@ -876,38 +897,63 @@ function renderTenureCard(active){
   tenures.forEach(({row,t})=>{ const dept=row[ORG_FIELD]; if(!isSpace(dept)) return; if(!deptTenure[dept]) deptTenure[dept]=[]; deptTenure[dept].push(t); });
   const deptData = Object.entries(deptTenure).map(([label,list])=>({label, value:Math.round(list.reduce((a,b)=>a+b,0)/list.length*100)/100})).sort((a,b)=>b.value-a.value);
   const avg = tenures.length ? tenures.reduce((a,{t})=>a+t,0)/tenures.length : 0;
-  renderBarList('teamTenureContent', deptData, {unit:'년', markValue:Math.round(avg*100)/100, markLabel:`우주사업부 평균 ${avg.toFixed(2)}년`});
+  if(document.getElementById('teamTenureContent')) renderBarList('teamTenureContent', deptData, {unit:'년', markValue:Math.round(avg*100)/100, markLabel:`우주사업부 평균 ${avg.toFixed(2)}년`});
   document.getElementById('kpiTenure').textContent = avg.toFixed(2)+'년';
   document.getElementById('kpiTenureChip').textContent = `그룹입사일 기준 · 임원 제외`;
   document.getElementById('kpiTenureChip').className = 'chip neutral';
 }
 
-/* [수정] 부서별 레벨 분포: 합계 행 추가, 임원 제외 인원수를 카드 우측에 표시 */
-function renderCrosstab(active){
-  const depts = SPACE_ORGS;
-  const cats = CROSSTAB_LEVELS;
-  const matrix = {}; depts.forEach(t=>{ matrix[t]={}; cats.forEach(c=>matrix[t][c]=0); });
-  active.forEach(r=>{
-    const org=r[ORG_FIELD]; if(!matrix[org]) return;
-    const {level}=classifyJobCode(r); const nl=normalizeLevel(level);
-    if(matrix[org][nl]!==undefined) matrix[org][nl]++;
+/* 부서별 현황표 (임원 제외) */
+const DEPT_TABLE_AGE_MIN = 40;
+const DEPT_TABLE_TENURE_MAX = 5;
+function renderDeptTable(pop){
+  const box=document.getElementById('deptTableContent'); if(!box) return;
+  const base=baseDate();
+  const stat=list=>{
+    const ages=list.map(r=>koreanAge(r['법정생년월일'],base)).filter(a=>a!==null);
+    const tens=list.map(r=>tenureYearsOf(r,base)).filter(t=>t!==null);
+    const n=list.length;
+    return { n,
+      age: ages.length? ages.reduce((a,b)=>a+b,0)/ages.length : null,
+      ten: tens.length? tens.reduce((a,b)=>a+b,0)/tens.length : null,
+      phd: n? Math.round(list.filter(r=>eduOf(r)==='박사').length/n*100) : 0,
+      old: ages.length? Math.round(ages.filter(a=>a>=DEPT_TABLE_AGE_MIN).length/ages.length*100) : 0,
+      jr:  tens.length? Math.round(tens.filter(t=>t<DEPT_TABLE_TENURE_MAX).length/tens.length*100) : 0 };
+  };
+  const f1=v=>v==null?'-':v.toFixed(1);
+  const groups=GROUP_ORDER.map(g=>({g, rows:ORG_GROUPS[g].map(o=>({label:o, st:stat(pop.filter(r=>(r[ORG_FIELD]||'').trim()===o))})).filter(r=>r.st.n>0)})).filter(x=>x.rows.length);
+  const allRows=groups.flatMap(x=>x.rows);
+  const mx=k=>Math.max(...allRows.map(r=>r.st[k]));
+  const bar=(v,m)=>`<td><div class="dt-bar"><div class="dt-fill" style="width:${v}%"></div><div class="dt-val" style="font-weight:${v===m?800:600}">${v}%</div></div></td>`;
+  const tr=(r,cls,attr)=>`<tr${cls?` class="${cls}"`:''}${attr||''}><td class="lbl">${r.label}</td><td class="dt-n">${r.st.n}</td><td>${f1(r.st.age)}세</td><td>${f1(r.st.ten)}년</td>${bar(r.st.phd,r.m?-1:mx('phd'))}${bar(r.st.old,r.m?-1:mx('old'))}${bar(r.st.jr,r.m?-1:mx('jr'))}</tr>`;
+  window.__dtOpen = window.__dtOpen || {};
+  let body='';
+  groups.forEach((x,gi)=>{
+    const open=!!window.__dtOpen[x.g];
+    const gst=stat(pop.filter(r=>x.rows.some(y=>y.label===(r[ORG_FIELD]||'').trim())));
+    body+=tr({label:`<span class="dt-arrow">${open?'▼':'▶'}</span>${x.g} <span class="dt-cnt">(${x.rows.length}개 팀)</span>`, st:gst, m:true}, 'dt-grp', ` onclick="toggleDeptGroup(${gi})"`);
+    body+=x.rows.map(r=>tr(r,'dt-child dt-g'+gi+(open?'':' dt-hide'))).join('');
   });
-  let html = '<table class="tbl"><tr><th class="lbl">부서</th>' + cats.map(c=>`<th>${LEVEL_LABELS[c]}</th>`).join('') + '<th>계</th></tr>';
-  const colTotals={}; cats.forEach(c=>colTotals[c]=0);
-  let grand=0;
-  GROUP_ORDER.forEach(g=>{
-    ORG_GROUPS[g].forEach(org=>{
-      const row = matrix[org]; const sum = cats.reduce((a,c)=>a+row[c],0);
-      if(sum===0) return;
-      cats.forEach(c=>colTotals[c]+=row[c]); grand+=sum;
-      html += `<tr><td class="lbl">${org}</td>` + cats.map(c=>`<td>${row[c]}</td>`).join('') + `<td>${sum}</td></tr>`;
-    });
-  });
-  html += `<tr class="total"><td class="lbl">합계</td>` + cats.map(c=>`<td>${colTotals[c]}</td>`).join('') + `<td>${grand}</td></tr>`;
-  document.getElementById('crosstabContent').innerHTML = html + '</table>';
-  const execN = EXEC_EXCLUDED;
-  document.getElementById('crossNote').textContent = `L7~L3이하 총 ${grand}명`;
-  return grand;
+  window.__dtGroups=groups.map(x=>x.g);
+  const all=stat(pop);
+  body+=tr({label:'우주사업부 전체', st:all, m:true},'dt-foot');
+  box.innerHTML=`<table class="tbl dt-table"><tr><th class="lbl">부서</th><th>인원</th><th>평균 연령</th><th>평균 근속</th><th>박사 비율</th><th>${DEPT_TABLE_AGE_MIN}대 이상 비율</th><th>${DEPT_TABLE_TENURE_MAX}년 미만 근속 비율</th></tr>${body}</table>`;
+  document.getElementById('deptTableNote').textContent='직속조직/우주연구소 클릭 시 부서별 상세 확인 가능';
+  updateDeptToggleBtn();
+}
+function toggleDeptGroup(gi){
+  const g=window.__dtGroups[gi]; window.__dtOpen[g]=!window.__dtOpen[g];
+  document.querySelectorAll('.dt-g'+gi).forEach(el=>el.classList.toggle('dt-hide',!window.__dtOpen[g]));
+  const row=document.querySelectorAll('.dt-grp')[gi]; if(row) row.querySelector('.dt-arrow').textContent=window.__dtOpen[g]?'▼':'▶';
+  updateDeptToggleBtn();
+}
+function toggleDeptAll(){
+  const gs=window.__dtGroups||[]; const allOpen=gs.every(g=>window.__dtOpen[g]);
+  gs.forEach((g,i)=>{ if(!!window.__dtOpen[g]===allOpen) toggleDeptGroup(i); });
+}
+function updateDeptToggleBtn(){
+  const b=document.getElementById('deptToggleBtn'); if(!b) return;
+  const gs=window.__dtGroups||[]; b.textContent = gs.length && gs.every(g=>window.__dtOpen[g]) ? '모두 접기' : '모두 펼치기';
 }
 
 /* ===== 6. 당월 명부 집계/렌더 — PART 2 (전사/사업부 비교) ===== */
@@ -1161,9 +1207,10 @@ const PART4_EXTRA = [
 ];
 const PART4_NOTES = { };
 /* 누적 퇴직 카드 설명용 (수기) */
-const PART4_RETIRE_SPLIT = { voluntary:17, involuntary:2 };
+const PART4_RETIRE_SPLIT = { voluntary:18, involuntary:2 };
 /* 월말 총 인원 (임원 포함, 수기 확정값) */
 const PART4_HEADCOUNT = {'2026-01':319,'2026-02':318,'2026-03':322,'2026-04':319,'2026-05':320,'2026-06':324,'2026-07':341,'2026-08':348,'2026-09':362,'2026-10':365};
+const HC_TREND_MODE = 'line';   /* 월말 총 인원 추세 표시: 'line'(꺾은선) | 'trend'(추세선) | 'both'(둘 다) | 'none'(없음) */
 /* 올해 입사자 (수기 입력) : '입사일': ['성명 직급 부서', ...]  -- 추가만 하면 됩니다.
    표시 순서는 입사일 -> 조직건제순(ORG_ORDER) -> 직급 높은 순(GRADE_ORDER) -> 가나다순 입니다. */
 const PART4_HIRES = {
@@ -1311,7 +1358,23 @@ const PART4_RETIREES = [
 ];
 function fmtYMD(v){ if(!v) return '-'; const m=v.match(/^(\d{4})-(\d{2})-(\d{2})/); return m? `'${m[1].slice(2)}.${m[2]}.${m[3]}` : v; }
 function fmtYM(v){ if(!v) return '-'; const m=v.match(/^(\d{4})-(\d{2})/); return m? `'${m[1].slice(2)}.${m[2]}` : v; }
-function remainText(end){ if(!end) return {t:'-',soon:false}; const days=Math.ceil((new Date(end)-baseDate())/86400000); if(days<0) return {t:'종료',soon:false}; const mo=Math.max(1,Math.ceil(days/30.4)); return {t:mo+'개월', soon:mo<=3}; }
+/* PART 3: KPI 카드를 누르면 해당 명단 카드로 이동하고 테두리를 2초간 강조 */
+function jumpToCard(id){
+  const el=document.getElementById(id); if(!el) return;
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+  el.classList.add('flash-card'); clearTimeout(el.__flashT);
+  el.__flashT=setTimeout(()=>el.classList.remove('flash-card'),2000);
+}
+function remainText(end){
+  /* 잔여 개월 수: '달' 기준 (종료일의 연·월 − 기준일의 연·월). 종료일이 기준일 이전이거나 같은 달이면 종료 */
+  if(!end) return {t:'-',soon:false};
+  const v=document.getElementById('reportDate').value||new Date().toISOString().slice(0,10);
+  const bp=v.split('-').map(Number), ep=end.split('-').map(Number);
+  const m=(ep[0]-bp[0])*12+(ep[1]-bp[1]);
+  if(m<0 || (m===0 && ep[2]<=bp[2])) return {t:'종료',soon:false,ended:true};
+  if(m===0) return {t:'1개월 미만',soon:true};
+  return {t:m+'개월', soon:m<=3};
+}
 function escH(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 
 
@@ -1375,15 +1438,15 @@ function renderPart3(){
   const {disp,leave,study}=sp;
   const nIn=disp.filter(d=>d.type==='타 사업부 → 우주').length, nInner=disp.filter(d=>d.type==='사업부 내').length;
   const uniq=new Set([...disp,...leave,...study].map(r=>r.id||r.name)).size;
-  const one=(label,val,color)=>`<div class="kpi" style="border-top:4px solid ${color};"><div class="label">${label}</div><div class="value">${val}<span style="font-size:14px;color:var(--sub);margin-left:3px;">명</span></div></div>`;
+  const one=(label,val,color,target)=>`<div class="kpi clickable" onclick="jumpToCard('${target}')" title="클릭하면 아래 명단으로 이동" style="border-top:4px solid ${color};"><div class="label">${label}</div><div class="value">${val}<span style="font-size:14px;color:var(--sub);margin-left:3px;">명</span></div></div>`;
   kpi.innerHTML =
-    `<div class="kpi split" style="border-top:4px solid var(--c1);"><div class="half"><div class="label">파견 · 타 사업부 → 우주</div><div class="value">${nIn}<span style="font-size:14px;color:var(--sub);margin-left:3px;">명</span></div></div><div class="half"><div class="label">파견 · 사업부 내</div><div class="value">${nInner}<span style="font-size:14px;color:var(--sub);margin-left:3px;">명</span></div></div></div>`+
-    one('휴직',leave.length,'var(--neg)')+one('학술연수',study.length,'var(--gold)')+
+    `<div class="kpi split clickable" onclick="jumpToCard('cardDisp')" title="클릭하면 아래 명단으로 이동" style="border-top:4px solid var(--c1);"><div class="half"><div class="label">파견 · 타 사업부 → 우주</div><div class="value">${nIn}<span style="font-size:14px;color:var(--sub);margin-left:3px;">명</span></div></div><div class="half"><div class="label">파견 · 사업부 내</div><div class="value">${nInner}<span style="font-size:14px;color:var(--sub);margin-left:3px;">명</span></div></div></div>`+
+    one('휴직',leave.length,'var(--neg)','cardLeave')+one('학술연수',study.length,'var(--gold)','cardStudy')+
     `<div class="kpi" style="border-top:4px solid var(--pos);"><div class="label">합계</div><div class="value">${uniq}<span style="font-size:14px;color:var(--sub);margin-left:3px;">명</span></div><span class="chip neutral">중복 인원 제외</span></div>`;
 
   const empty='<div class="empty-state">해당 인원이 없습니다</div>';
   /* 잔여 3개월 이하(3·2·1개월)는 휴직사유(육아휴직)와 같은 빨간 배지로 강조 */
-  const badge=(r,txt)=>remainText(r.end).soon ? `<span class="pill leave">${txt}</span>` : txt;
+  const badge=(r,txt)=>{ const rm=remainText(r.end); return rm.ended ? `<span class="pill ended">${txt}</span>` : rm.soon ? `<span class="pill leave">${txt}</span>` : txt; };
   const rmCell=r=>`<td>${badge(r, remainText(r.end).t)}</td>`;
 
   document.getElementById('dispNote').textContent = `${disp.length}명`;
@@ -1459,8 +1522,8 @@ function renderPart4(){
   const cumH=hireBy.reduce((a,b)=>a+b,0), cumR=retBy.reduce((a,b)=>a+b,0);
   const hcs=hc.slice(1).filter(v=>v!=null), avg=hcs.length?hcs.reduce((a,b)=>a+b,0)/hcs.length:0;
   const rate=avg?(cumR/avg*100).toFixed(1):'-';
-  const kp=(label,val,unit,chip)=>`<div class="kpi"><div class="label">${label}</div><div class="value">${val}<span style="font-size:14px;color:var(--sub);margin-left:3px;">${unit}</span></div><span class="chip neutral">${chip}</span></div>`;
-  document.getElementById('kpiRowPart4').innerHTML = kp('누적 입사',hasCsv?cumH:'-',hasCsv?'명':'',hasCsv?`${y}년 1~${lastM}월`:'당월 CSV 업로드 대기중')+kp('누적 퇴직',cumR,'명',`자발적 퇴직 ${PART4_RETIRE_SPLIT.voluntary}명, 비자발적 퇴직 ${PART4_RETIRE_SPLIT.involuntary}명`)+kp('순증감',hasCsv?((cumH-cumR>=0?'+':'')+(cumH-cumR)):'-',hasCsv?'명':'','입사 − 퇴직');
+  const kp=(label,val,unit,chip,target)=>`<div class="kpi clickable" onclick="jumpToCard('${target}')" title="클릭하면 해당 카드로 이동"><div class="label">${label}</div><div class="value">${val}<span style="font-size:14px;color:var(--sub);margin-left:3px;">${unit}</span></div><span class="chip neutral">${chip}</span></div>`;
+  document.getElementById('kpiRowPart4').innerHTML = kp('누적 입사',hasCsv?cumH:'-',hasCsv?'명':'',hasCsv?`${y}년 1~${lastM}월`:'당월 CSV 업로드 대기중','cardHire')+kp('누적 퇴직',cumR,'명',`자발적 퇴직 ${PART4_RETIRE_SPLIT.voluntary}명, 비자발적 퇴직 ${PART4_RETIRE_SPLIT.involuntary}명`,'cardRet')+kp('순증감',hasCsv?((cumH-cumR>=0?'+':'')+(cumH-cumR)):'-',hasCsv?'명':'','입사 − 퇴직','cardCum');
   renderCumChart(hireBy.slice(1),retBy.slice(1));
   renderHcChart(hc.slice(1),est.slice(1));
   const noData='<div class="empty-state">당월 명부 CSV를 올리면 표시됩니다</div>';
@@ -1515,9 +1578,22 @@ function renderHcChart(hc,est){
   hc.forEach((v,i)=>{ if(v==null) return; const cx=x0+gap*i+gap/2, hh=Math.max(2,(v-min)/span*ph);
     bars+=`<rect x="${cx-bw/2}" y="${top+ph-hh}" width="${bw}" height="${hh}" fill="${i===n-1?'#35578C':'#A9C3E6'}" rx="2"/><text x="${cx}" y="${top+ph-hh-5}" font-size="10.5" text-anchor="middle" fill="#344054" font-weight="700">${v}</text>`; });
   for(let i=0;i<n;i++){ const cx=x0+gap*i+gap/2; bars+=`<text x="${cx}" y="${top+ph+18}" font-size="11" text-anchor="middle" fill="#667085">${i+1}월</text>`; }
-  const anyEst=est.some(Boolean);
-  document.getElementById('hcNote').textContent = '단위: 명';
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%"><line x1="${x0}" y1="${top+ph}" x2="${W-10}" y2="${top+ph}" stroke="#E4E7EC"/>${bars}</svg>`;
+  /* 추세 표시: HC_TREND_MODE = 'line'(꺾은선) | 'trend'(추세선) | 'both'(둘 다) | 'none' */
+  let overlay=''; let slopeTxt='';
+  const pts=hc.map((v,i)=>v==null?null:[i,v]).filter(Boolean);
+  const X=i=>x0+gap*i+gap/2, Y=v=>top+ph-Math.max(2,(v-min)/span*ph);
+  if(HC_TREND_MODE==='line'||HC_TREND_MODE==='both'){
+    overlay+=`<polyline points="${pts.map(([i,v])=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="#35578C" stroke-width="2" stroke-linejoin="round"/>`+pts.map(([i,v])=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.5" fill="#fff" stroke="#35578C" stroke-width="2"/>`).join('');
+  }
+  if(pts.length>=3){
+    const m=pts.length, mx=pts.reduce((a,q)=>a+q[0],0)/m, my=pts.reduce((a,q)=>a+q[1],0)/m; let num=0, den=0;
+    pts.forEach(([i,v])=>{ num+=(i-mx)*(v-my); den+=(i-mx)*(i-mx); });
+    const slope=den?num/den:0, icpt=my-slope*mx, i1=pts[0][0], i2=pts[m-1][0];
+    if(HC_TREND_MODE==='trend'||HC_TREND_MODE==='both') overlay+=`<line x1="${X(i1).toFixed(1)}" y1="${Y(icpt+slope*i1).toFixed(1)}" x2="${X(i2).toFixed(1)}" y2="${Y(icpt+slope*i2).toFixed(1)}" stroke="#7F8FA8" stroke-width="2" stroke-dasharray="6 5"/>`;
+    if(HC_TREND_MODE==='trend'||HC_TREND_MODE==='both') slopeTxt=` · 월평균 ${slope>=0?'+':''}${slope.toFixed(1)}명`;
+  }
+  document.getElementById('hcNote').textContent = '단위: 명' + slopeTxt;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%"><line x1="${x0}" y1="${top+ph}" x2="${W-10}" y2="${top+ph}" stroke="#E4E7EC"/>${bars}${overlay}</svg>`;
 }
 renderPart3(); renderPart4();
 
