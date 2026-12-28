@@ -60,6 +60,7 @@
   .card-title .tab{ width:4px; height:15px; border-radius:1px; margin-right:8px; background:var(--c1); }
   .card-title h2{ font-size:14.5px; font-weight:700; color:var(--dark); }
   .card-title .note{ margin-left:auto; font-size:10.5px; color:var(--mute); }
+  .card-title .note .cnt{ font-size:18px; font-weight:800; color:#000; }
   .empty-state{ font-size:12.5px; color:var(--mute); text-align:center; padding:30px 10px; background:var(--bg); border-radius:8px; }
 
   .barrow{ display:flex; align-items:center; margin-bottom:10px; }
@@ -1207,7 +1208,7 @@ const PART4_EXTRA = [
 ];
 const PART4_NOTES = { };
 /* 누적 퇴직 카드 설명용 (수기) */
-const PART4_RETIRE_SPLIT = { voluntary:18, involuntary:2 };
+const PART4_RETIRE_SPLIT = { voluntary:20, involuntary:2 };
 /* 월말 총 인원 (임원 포함, 수기 확정값) */
 const PART4_HEADCOUNT = {'2026-01':319,'2026-02':318,'2026-03':322,'2026-04':319,'2026-05':320,'2026-06':324,'2026-07':341,'2026-08':348,'2026-09':362,'2026-10':365};
 const HC_TREND_MODE = 'line';   /* 월말 총 인원 추세 표시: 'line'(꺾은선) | 'trend'(추세선) | 'both'(둘 다) | 'none'(없음) */
@@ -1325,6 +1326,21 @@ const PART4_HIRES = {
   '2026-10-15': [
     '강권일 대리 솔루션사업팀'
   ],
+  '2026-11-01': [
+    '김미영 전문연구원 위성기계팀',
+    '방성일 전문연구원 위성기계팀',
+    '이정석 선임연구원 위성기계팀',
+    '임시언 선임연구원 위성탑재체1팀',
+    '황보현 전문연구원 위성기계팀'
+  ],
+  '2026-11-16': [
+    '정인홍 수석연구원 위성본체팀'
+  ],
+  '2026-11-23': [
+    '이재선 전문연구원 우주생산팀',
+    '장희준 선임연구원 차세대위성체계팀',
+    '정승현 전문연구원 위성본체팀'
+  ],
 };
 const ORG_ORDER = ['우주사업총괄','우주사업부','우주사업전략팀','우주사업단','솔루션사업팀','차세대위성체계팀','우주연구소','위성체계팀','위성본체팀','위성탑재체1팀','위성탑재체2팀','위성탑재체3팀','위성지상체팀','위성기계팀','제주우주센터','대관지원팀','우주생산팀'];
 const GRADE_ORDER = ['임원','전문위원','부장','수석연구원','차장','책임연구원','과장','전문연구원','선임연구원','대리','연구원','사원'];   /* 앞쪽일수록 높은 직급 */
@@ -1355,6 +1371,8 @@ const PART4_RETIREES = [
   { name:'백건우', grade:'전문연구원', org:'위성탑재체1팀', leave:'2026-06-30' },
   { name:'김소정', grade:'', org:'대관지원팀', leave:'2026-10-12' },
   { name:'안효민', grade:'전문연구원', org:'차세대위성체계팀', leave:'2026-10-31' },
+  { name:'강우준', grade:'연구원', org:'위성기계팀', leave:'2026-11-15' },
+  { name:'신재우', grade:'사원', org:'우주생산팀', leave:'2026-11-30' },
 ];
 function fmtYMD(v){ if(!v) return '-'; const m=v.match(/^(\d{4})-(\d{2})-(\d{2})/); return m? `'${m[1].slice(2)}.${m[2]}.${m[3]}` : v; }
 function fmtYM(v){ if(!v) return '-'; const m=v.match(/^(\d{4})-(\d{2})/); return m? `'${m[1].slice(2)}.${m[2]}` : v; }
@@ -1527,10 +1545,10 @@ function renderPart4(){
   renderCumChart(hireBy.slice(1),retBy.slice(1));
   renderHcChart(hc.slice(1),est.slice(1));
   const noData='<div class="empty-state">당월 명부 CSV를 올리면 표시됩니다</div>';
-  document.getElementById('hireNote').textContent = hires.length?`${hires.length}명 · 그룹입사일 ${y}년 기준`:'';
+  document.getElementById('hireNote').innerHTML = hires.length?`<b class="cnt">${hires.length}명</b> · 그룹입사일 ${y}년 기준`:'';
   document.getElementById('hireList').innerHTML = !hasCsv && !hires.length ? noData : !hires.length ? '<div class="empty-state">올해 입사자가 없습니다</div>' :
     `<div class="change-scroll"><table class="tbl"><tr><th>No</th><th class="left">성명</th><th>직급</th><th>소속</th><th>입사일</th><th>비고</th></tr>`+hires.map((h,i)=>`<tr><td>${i+1}</td><td class="lbl">${escH(h.name)}</td><td>${escH(h.grade)||'-'}</td><td>${escH(h.org)}</td><td>${fmtYMD(h.date)}</td><td>${noteOf(h.name,D.rec)?`<span class="pill leave">${escH(noteOf(h.name,D.rec))}</span>`:''}</td></tr>`).join('')+'</table></div>';
-  document.getElementById('retNote').textContent = `${rets.length}명`;
+  document.getElementById('retNote').innerHTML = `<b class="cnt">${rets.length}명</b>`;
   document.getElementById('retList').innerHTML = !rets.length ? '<div class="empty-state">등록된 퇴직자가 없습니다. 월별 비교 후 [이번 달 기록으로 저장]</div>' :
     `<div class="change-scroll"><table class="tbl"><tr><th>No</th><th class="left">성명</th><th>직급</th><th>소속</th><th>퇴직일</th><th></th></tr>`+rets.map((r,i)=>`<tr><td>${i+1}</td><td class="lbl">${escH(r.name)}</td><td>${escH(r.grade)||'-'}</td><td>${escH(r.org)||'-'}</td><td>${r.date?fmtYMD(r.date):fmtYM(r.ym)}</td><td>${r.i>=0?`<button class="delbtn" onclick="delRetiree(${r.i})">삭제</button>`:''}</td></tr>`).join('')+'</table></div>';
   renderPart4Search();
