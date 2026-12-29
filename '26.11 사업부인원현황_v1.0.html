@@ -249,8 +249,7 @@
 
   <div id="part1">
     <div class="part-banner"><div class="t">PART 1 · 우주사업부 현황</div><div class="s">말일자 기준 재직인원만 집계</div></div>
-    <div class="card w-full" style="margin-bottom:14px;"><div class="card-title"><span class="tab"></span><h2>인원 검색</h2><i class="info-dot" onclick="toggleHint('psHint')">i</i></div>
-      <div class="search-hint" id="psHint" style="display:block;">이름 또는 사번으로 검색합니다. 동명이인은 부서, 직급 필터로 구분 가능합니다.</div>
+    <div class="card w-full" style="margin-bottom:14px;"><div class="card-title"><span class="tab"></span><h2>인원 검색</h2></div>
       <div class="search-row">
         <input id="psQuery" class="ps-input" type="search" placeholder="이름을 입력하세요" onkeydown="if(event.key==='Enter')renderPersonSearch(false)">
         <button type="button" class="ps-btn" onclick="renderPersonSearch(false)">검색</button>
@@ -746,10 +745,10 @@ function renderTenureBuckets(active){
   const base = baseDate();
   const eligible = active.filter(r=>!isExec(r));
   const tenures = eligible.map(r=>tenureYearsOf(r, base)).filter(t=>t!==null);
-  const buckets = {'0~4년':0,'5~9년':0,'10~14년':0,'15~19년':0,'20~24년':0,'25년 이상':0};
+  const buckets = {'0~2년':0,'3~5년':0,'6~9년':0,'10~14년':0,'15~19년':0,'20년 이상':0};
   tenures.forEach(t=>{
-    if(t<5) buckets['0~4년']++; else if(t<10) buckets['5~9년']++; else if(t<15) buckets['10~14년']++;
-    else if(t<20) buckets['15~19년']++; else if(t<25) buckets['20~24년']++; else buckets['25년 이상']++;
+    if(t<3) buckets['0~2년']++; else if(t<6) buckets['3~5년']++; else if(t<10) buckets['6~9년']++;
+    else if(t<15) buckets['10~14년']++; else if(t<20) buckets['15~19년']++; else buckets['20년 이상']++;
   });
   renderBarList('tenureBucketContent', Object.entries(buckets).map(([label,value])=>({label,value,color:'#8CA3C7'})), {unit:'명', showPct:true});
 }
@@ -924,7 +923,7 @@ function renderTenureCard(active){
 
 /* 부서별 현황표 (임원 제외) */
 const DEPT_TABLE_AGE_MIN = 40;
-const DEPT_TABLE_TENURE_MAX = 5;
+const DEPT_TABLE_TENURE_MAX = 3;
 function renderDeptTable(pop){
   const box=document.getElementById('deptTableContent'); if(!box) return;
   const base=baseDate();
@@ -940,31 +939,38 @@ function renderDeptTable(pop){
       jr:  tens.length? Math.round(tens.filter(t=>t<DEPT_TABLE_TENURE_MAX).length/tens.length*100) : 0 };
   };
   const f1=v=>v==null?'-':v.toFixed(1);
-  const groups=GROUP_ORDER.map(g=>({g, rows:ORG_GROUPS[g].map(o=>({label:o, st:stat(pop.filter(r=>(r[ORG_FIELD]||'').trim()===o))})).filter(r=>r.st.n>0)})).filter(x=>x.rows.length);
-  const allRows=groups.flatMap(x=>x.rows);
-  const mx=k=>Math.max(...allRows.map(r=>r.st[k]));
+  /* 인원 = 임원 포함 / 평균·비율 = 임원 제외 */
+  const everyone=state.curr.filter(r=>r['재직상태']==='재직' && inSpaceAll(r));
+  const orgIn=orgs=>r=>orgs.includes((r[ORG_FIELD]||'').trim());
+  const makeRow=(label,orgs,isTeam)=>{ const ne=pop.filter(orgIn(orgs)); return {label, isTeam, ne:ne.length, st:{...stat(ne), n:everyone.filter(orgIn(orgs)).length}}; };
+  /* 팀이 아닌 상위조직 소속 (해당 인원이 있을 때만 행 표시) */
+  const UPPER_ROWS={ '직속조직':[[SPACE_BU,SPACE_HQ_ORGS],['제주우주센터',['제주우주센터']]], '우주연구소':[['우주연구소 소속',['우주연구소']]] };
+  const groups=GROUP_ORDER.map(g=>({g, rows:[
+      ...UPPER_ROWS[g].map(([label,orgs])=>makeRow(label,orgs,false)),
+      ...ORG_GROUPS[g].map(o=>makeRow(o,[o],true))
+    ].filter(r=>r.st.n>0)})).filter(x=>x.rows.length);
+  const teamRows=groups.flatMap(x=>x.rows).filter(r=>r.isTeam);
+  const mx=k=>Math.max(...teamRows.map(r=>r.st[k]));
   const bar=(v,m)=>`<td><div class="dt-bar"><div class="dt-fill" style="width:${v}%"></div><div class="dt-val" style="font-weight:${v===m?800:600}">${v}%</div></div></td>`;
-  const tr=(r,cls,attr)=>`<tr${cls?` class="${cls}"`:''}${attr||''}><td class="lbl">${r.label}</td><td class="dt-n">${r.st.n}</td><td>${f1(r.st.age)}세</td><td>${f1(r.st.ten)}년</td>${bar(r.st.phd,r.m?-1:mx('phd'))}${bar(r.st.old,r.m?-1:mx('old'))}${bar(r.st.jr,r.m?-1:mx('jr'))}</tr>`;
+  const tr=(r,cls,attr)=>{
+    const head=`<tr${cls?` class="${cls}"`:''}${attr||''}><td class="lbl">${r.label}</td><td class="dt-n">${r.st.n}</td>`;
+    if(r.ne===0) return head+'<td>-</td>'.repeat(5)+'</tr>';
+    const plain=r.m||!r.isTeam;
+    return head+`<td>${f1(r.st.age)}세</td><td>${f1(r.st.ten)}년</td>${bar(r.st.phd,plain?-1:mx('phd'))}${bar(r.st.old,plain?-1:mx('old'))}${bar(r.st.jr,plain?-1:mx('jr'))}</tr>`;
+  };
   window.__dtOpen = window.__dtOpen || {};
   let body='';
-  /* 우주사업부(상위조직) 소속 : 임원 제외 */
-  const isHQ=r=>SPACE_HQ_ORGS.includes((r[ORG_FIELD]||'').trim());
-  if(state.curr.some(r=>r['재직상태']==='재직' && isHQ(r))){
-    const st=stat(pop.filter(isHQ));
-    body+= st.n ? tr({label:SPACE_BU, st, m:true})
-      : `<tr><td class="lbl">${SPACE_BU}</td><td class="dt-n">0</td>${'<td>-</td>'.repeat(5)}</tr>`;
-  }
   groups.forEach((x,gi)=>{
     const open=!!window.__dtOpen[x.g];
-    const gst=stat(pop.filter(r=>x.rows.some(y=>y.label===(r[ORG_FIELD]||'').trim())));
-    body+=tr({label:`<span class="dt-arrow">${open?'▼':'▶'}</span>${x.g} <span class="dt-cnt">(${x.rows.length}개 팀)</span>`, st:gst, m:true}, 'dt-grp', ` onclick="toggleDeptGroup(${gi})"`);
+    const inGroup=r=>groupOf((r[ORG_FIELD]||'').trim())===x.g;
+    const gst={...stat(pop.filter(inGroup)), n:everyone.filter(inGroup).length};
+    body+=tr({label:`<span class="dt-arrow">${open?'▼':'▶'}</span>${x.g} <span class="dt-cnt">(${x.rows.filter(r=>r.isTeam).length}개 팀)</span>`, st:gst, m:true}, 'dt-grp', ` onclick="toggleDeptGroup(${gi})"`);
     body+=x.rows.map(r=>tr(r,'dt-child dt-g'+gi+(open?'':' dt-hide'))).join('');
   });
   window.__dtGroups=groups.map(x=>x.g);
   const all=stat(pop);
-  body+=tr({label:'우주사업부 전체', st:all, m:true},'dt-foot');
-  box.innerHTML=`<table class="tbl dt-table"><tr><th class="lbl">부서</th><th>인원</th><th>평균 연령</th><th>평균 근속</th><th>박사 비율</th><th>${DEPT_TABLE_AGE_MIN}대 이상 비율</th><th>${DEPT_TABLE_TENURE_MAX}년 미만 근속 비율</th></tr>${body}</table>`;
-  document.getElementById('deptTableNote').textContent='직속조직/우주연구소 클릭 시 부서별 상세 확인 가능';
+  body+=tr({label:'우주사업부 전체', st:{...all, n:everyone.length}, m:true},'dt-foot');
+  box.innerHTML=`<table class="tbl dt-table"><tr><th class="lbl">부서</th><th>인원</th><th>평균 연령</th><th>평균 근속</th><th>박사 비율</th><th>${DEPT_TABLE_AGE_MIN}대 이상 비율</th><th>${DEPT_TABLE_TENURE_MAX}년 미만 근속 비율</th></tr>${body}</table><div style="font-size:11px;color:var(--mute);margin-top:4px;">인원은 임원 포함, 평균·비율은 임원 제외</div>`;
   updateDeptToggleBtn();
 }
 function toggleDeptGroup(gi){
