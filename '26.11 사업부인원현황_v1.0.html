@@ -176,7 +176,10 @@
   .hm-pct{ font-weight:500; font-size:10px; opacity:.85; }
   .hm-total{ font-weight:800; color:var(--dark) !important; }
   .hm-foot td{ font-weight:800; color:var(--dark); border-top:1px solid var(--border) !important; padding-top:10px; }
-  .hm-hl{ background:#EEF3FA; border-left:4px solid #1E3358; border-radius:6px 0 0 6px; color:#1E3358 !important; font-weight:800 !important; }
+  .hm-hl{ background:#14264A; border-radius:6px 0 0 6px; color:#fff !important; font-weight:800 !important; }
+  .hm-table td.hm-zero-hl{ background:#C3D1E8; color:#2F3F5C !important; }
+  .hm-table td.hm-total-hl{ background:#14264A; border-radius:6px; color:#fff !important; }
+  .hm-tip{ cursor:help; border-bottom:1px dotted var(--sub); }
   .hm-legend{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; font-size:11px; color:var(--sub); margin:2px 0 8px; }
   .hm-legend i{ display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:4px; vertical-align:-2px; }
   .hm-legend i.hm-ring{ background:none; box-shadow:inset 0 0 0 2px rgba(16,24,40,.55); }
@@ -598,22 +601,25 @@ function renderLevelPyramidCard(containerId, rows, order, unitLabel, interactive
   if(!rows.length){ el.innerHTML = '<div class="empty-state">표시할 데이터가 없습니다</div>'; return; }
   __pyramidData[containerId] = { rows, order, unitLabel };
   const PAL=[['#F1F4F9','#3A4A66'],['#DCE4F0','#2F3F5C'],['#B7C7DF','#223455'],['#8CA3C7','#FFFFFF'],['#5E7BA8','#FFFFFF']];
+  const PAL_HL=[['#8CA3C7','#0B1730'],['#5E7BA8','#FFFFFF'],['#3F5F94','#FFFFFF'],['#2A4573','#FFFFFF'],['#14264A','#FFFFFF']];
   const binOf=sh=> sh<.10?0 : sh<.20?1 : sh<.30?2 : sh<.40?3 : 4;
   const names5=['10% 미만','10~20%','20~30%','30~40%','40% 이상'];
   const legend=`<div class="hm-legend"><b>행 내 비중</b>`+PAL.map((c,i)=>`<span><i style="background:${c[0]}"></i>${names5[i]}</span>`).join('')+`<span><i class="hm-ring"></i>가장 많은 레벨</span></div>`;
   const totals={}; order.forEach(lv=>totals[lv]=0); let grand=0;
   const body = rows.map(r=>{
     grand+=r.total; const mx=Math.max(...order.map(lv=>r.counts[lv]||0));
+    const strong = containerId==='buLevelPyramidContent' && r.label===SPACE_BU;   /* 사업부 비교의 우주사업부 행은 진한 색 */
     const cells = order.map(lv=>{
       const v=r.counts[lv]||0; totals[lv]+=v;
-      if(!v) return '<td class="hm-zero">-</td>';
-      const share=r.total? v/r.total : 0; const [bg,fg]=PAL[binOf(share)];
+      if(!v) return `<td class="hm-zero${strong?' hm-zero-hl':''}">-</td>`;
+      const share=r.total? v/r.total : 0; const [bg,fg]=(strong?PAL_HL:PAL)[binOf(share)];
       const ring = v===mx ? 'box-shadow:inset 0 0 0 2px rgba(16,24,40,.55);' : '';
       const clk = interactive && r.names && r.names[lv] ? ` onclick="showLevelNames(event,'${containerId}','${esc(r.label)}','${lv}')"` : '';
       return `<td class="hm-cell"${clk} style="background:${bg};color:${fg};${ring}${clk?'cursor:pointer;':''}"><b>${v}</b><span class="hm-pct"> ${Math.round(share*100)}%</span></td>`;
     }).join('');
-    const hl = r.label===SPACE_BU ? ' class="lbl hm-hl"' : ' class="lbl"';
-    return `<tr><td${hl}>${r.label}</td>${cells}<td class="hm-total">${r.total}</td></tr>`;
+    const hl = strong ? ' class="lbl hm-hl"' : ' class="lbl"';
+    const name = r.tip ? `<span class="hm-tip" title="${r.tip}">${r.label} ⓘ</span>` : r.label;
+    return `<tr><td${hl}>${name}</td>${cells}<td class="hm-total${strong?' hm-total-hl':''}">${r.total}</td></tr>`;
   }).join('');
   const foot = `<tr class="hm-foot"><td class="lbl">합계</td>${order.map(lv=>`<td>${totals[lv]}<span class="hm-pct"> ${grand?Math.round(totals[lv]/grand*100):0}%</span></td>`).join('')}<td>${grand}</td></tr>`;
   el.innerHTML = legend + `<table class="tbl hm-table"><tr><th class="lbl" style="width:150px">${unitLabel}</th>${order.map(lv=>`<th>${LEVEL_LABELS[lv]}</th>`).join('')}<th>계</th></tr>${body}${foot}</table>`;
@@ -707,6 +713,18 @@ function markExecExcluded(){
 
 function renderLevelPyramid(active){
   const rows = [];
+  /* 우주사업부(상위조직) 소속 : 임원 제외 */
+  const hqAll = state.curr.filter(r=>r['재직상태']==='재직' && SPACE_HQ_ORGS.includes((r[ORG_FIELD]||'').trim()));
+  if(hqAll.length){
+    const counts={}; const names={}; let total=0;
+    hqAll.filter(r=>!isExec(r)).forEach(r=>{
+      const nl = normalizeLevel(classifyJobCode(r).level);
+      if(nl==='미분류') return;
+      counts[nl]=(counts[nl]||0)+1; total++;
+      (names[nl]=names[nl]||[]).push(r['성명']);
+    });
+    rows.push({label:SPACE_BU, counts, names, total, tip:'송성찬(사업부장) 제외'});
+  }
   GROUP_ORDER.forEach(g=>{
     ORG_GROUPS[g].forEach(org=>{
       const counts={}; const names={}; let total=0;
@@ -929,6 +947,13 @@ function renderDeptTable(pop){
   const tr=(r,cls,attr)=>`<tr${cls?` class="${cls}"`:''}${attr||''}><td class="lbl">${r.label}</td><td class="dt-n">${r.st.n}</td><td>${f1(r.st.age)}세</td><td>${f1(r.st.ten)}년</td>${bar(r.st.phd,r.m?-1:mx('phd'))}${bar(r.st.old,r.m?-1:mx('old'))}${bar(r.st.jr,r.m?-1:mx('jr'))}</tr>`;
   window.__dtOpen = window.__dtOpen || {};
   let body='';
+  /* 우주사업부(상위조직) 소속 : 임원 제외 */
+  const isHQ=r=>SPACE_HQ_ORGS.includes((r[ORG_FIELD]||'').trim());
+  if(state.curr.some(r=>r['재직상태']==='재직' && isHQ(r))){
+    const st=stat(pop.filter(isHQ));
+    body+= st.n ? tr({label:SPACE_BU, st, m:true})
+      : `<tr><td class="lbl">${SPACE_BU}</td><td class="dt-n">0</td>${'<td>-</td>'.repeat(5)}</tr>`;
+  }
   groups.forEach((x,gi)=>{
     const open=!!window.__dtOpen[x.g];
     const gst=stat(pop.filter(r=>x.rows.some(y=>y.label===(r[ORG_FIELD]||'').trim())));
