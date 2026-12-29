@@ -206,6 +206,11 @@ tbody tr:last-child td{border-bottom:none;}
     </div>
   </div>
 
+  <div class="card" id="cardMonthly">
+    <div class="panel-head"><h2>월별 평균 주간 확정근무시간 추이</h2><button class="info-icon" data-info="monthly">ⓘ</button><span class="panel-note" id="monthlyNote">–</span></div>
+    <svg id="monthlyChart" viewBox="0 0 1300 250" style="width:100%; height:auto; display:block;"></svg>
+  </div>
+
   <div class="row2b">
     <div class="card">
       <div class="panel-head"><h2>주별 52시간 이상 근무자 비율 추이</h2><button class="info-icon" data-info="trend">ⓘ</button><span class="panel-note">전체 주차</span></div>
@@ -291,6 +296,29 @@ tbody tr:last-child td{border-bottom:none;}
 const EMBEDDED_CSV = ``; // 완성파일/필터저장 시 실제 데이터로 교체됨
 const EMBEDDED_PREV_CSV = ``; // 전월 비교 데이터 임베딩용
 const EMBEDDED_ORG_STATS = null; // 팀별 저장 시 사업부 전체 평균·52시간 이상 비율로 자동 교체됨 (직접 수정 불필요)
+
+/* ===== 월별 평균 주간 확정근무시간 (직접 입력) =====
+   순서: 1월, 2월, 3월, 4월, 5월, 6월, 7월, 8월, 9월, 10월, 11월, 12월
+   값이 없는 달은 null 그대로 두면 그래프에 표시되지 않음. 숫자만 입력 (따옴표 없이) */
+const MONTHLY_YEAR = 2026;
+/*MH_START*/
+const MONTHLY_HOURS = {
+  '부서 전체': [null, null, null, null, null, null, null, null, null, null, null, null],
+  '우주사업전략팀': [null, null, null, null, null, null, null, null, null, null, null, null],
+  '우주사업단': [null, null, null, null, null, null, null, null, null, null, null, null],
+  '솔루션사업팀': [null, null, null, null, null, null, null, null, null, null, null, null],
+  '차세대위성체계팀': [null, null, null, null, null, null, null, null, null, null, null, null],
+  '위성체계팀': [null, null, null, null, null, null, null, null, null, null, null, null],
+  '위성본체팀': [null, null, null, null, null, null, null, null, null, null, null, null],
+  '위성탑재체1팀': [null, null, null, null, null, null, null, null, null, null, null, null],
+  '위성탑재체2팀': [null, null, null, null, null, null, null, null, null, null, null, null],
+  '위성탑재체3팀': [null, null, null, null, null, null, null, null, null, null, null, null],
+  '위성지상체팀': [null, null, null, null, null, null, null, null, null, null, null, null],
+  '위성기계팀': [null, null, null, null, null, null, null, null, null, null, null, null],
+  '대관지원팀': [null, null, null, null, null, null, null, null, null, null, null, null],
+  '우주생산팀': [null, null, null, null, null, null, null, null, null, null, null, null]
+};
+/*MH_END*/
 
 /* ===== 상수 ===== */
 const EXEC_RANKS = ['상무','전무','부사장'];
@@ -479,7 +507,7 @@ function resetDisplay(){
   ['kpiRatio','kpiRatioCount','kpiCount','kpiRisk','kpiAvg','kpiWeekend'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML='–'; });
   ['kpiCountSub','kpiRiskSub','kpiAvgSub','kpiWeekendSub'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML='&nbsp;'; });
   document.getElementById('donut').style.background = '#EAF0F5';
-  ['deptRanking','bucketPie','weekdayChart','weekendStat','riskTableBody','trendChart','trendLabels','loadRankingBody'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=''; });
+  ['deptRanking','bucketPie','weekdayChart','weekendStat','riskTableBody','trendChart','trendLabels','loadRankingBody','monthlyChart'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=''; });
 }
 
 /* ===== 필터 옵션 ===== */
@@ -601,10 +629,38 @@ document.getElementById('empSearchResetBtn').addEventListener('click', ()=>{
   document.getElementById('empSearchResult').innerHTML = '';
 });
 
+/* ===== 월별 추이 (하드코딩 값) ===== */
+function renderMonthly(team){
+  const key = team==='all' ? '부서 전체' : team;
+  const vals = MONTHLY_HOURS[key] || [];
+  const W=1300, H=250, L=44, R=20, T=30, B=32, MIN=40, MAX=52;
+  const X = i => L+30+i*(W-L-R-60)/11;
+  const Y = v => T+(MAX-Math.min(MAX,Math.max(MIN,v)))/(MAX-MIN)*(H-T-B);
+  const has = i => typeof vals[i]==='number';
+  let out = '';
+  for(let v=MIN; v<=MAX; v+=2){
+    out += `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEF3F7"/><text x="${L-10}" y="${Y(v)+4}" text-anchor="end" font-size="11" font-weight="700" fill="var(--muted)">${v}</text>`;
+  }
+  for(let i=1; i<12; i++){
+    if(has(i-1) && has(i)) out += `<line x1="${X(i-1)}" y1="${Y(vals[i-1])}" x2="${X(i)}" y2="${Y(vals[i])}" stroke="var(--steel)" stroke-width="3"/>`;
+  }
+  let count = 0;
+  for(let i=0; i<12; i++){
+    out += `<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="12" font-weight="700" fill="${has(i)?'var(--muted)':'var(--pale)'}">${i+1}월</text>`;
+    if(!has(i)) continue;
+    count++;
+    out += `<circle cx="${X(i)}" cy="${Y(vals[i])}" r="5" fill="var(--navy)" stroke="#fff" stroke-width="2"/><text x="${X(i)}" y="${Y(vals[i])-12}" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--navy)">${fmt1(vals[i])}</text>`;
+  }
+  if(!count) out += `<text x="${W/2}" y="${(T+H-B)/2}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--muted)">입력된 월별 값이 없습니다.</text>`;
+  document.getElementById('monthlyChart').innerHTML = out;
+  document.getElementById('monthlyNote').textContent = `${MONTHLY_YEAR}년 · ${key}`;
+}
+
 /* ===== 메인 렌더 ===== */
 function render(){
   if(RAW_ROWS.length===0) return;
   const team = document.getElementById('teamFilter').value;
+  renderMonthly(team);
   let rows = RAW_ROWS.filter(isValidRow);
   rows.forEach(r=>{ r._week = weekKey(r); r._Q = Math.max(40, numH(r['주확정근무시간'])); });
   const orgRows = rows; // 부서필터 미적용 전체(사업부 전체 평균 계산용)
@@ -790,6 +846,7 @@ const CARD_INFO = {
   kpiRisk: { title:'위험군 (2주 이상 연속 52시간)', body:'연속 2주 이상 52시간 이상 근무한 인원을 위험군으로 집계, 상세 명단은 하단에서 확인 가능' },
   kpiAvg: { title:'평균 주간 확정근무시간', body:'특정 부서 필터시 해당 부서와 사업부 전체 평균 비교 가능, 법정 상한 52시간 기준으로 집계' },
   kpiWeekend: { title:'주말 근무 발생 인원', body:'이번 달 토요일, 일요일에 근무기록이 있는 인원수 확인 가능' },
+  monthly: { title:'월별 평균 주간 확정근무시간 추이', body:'1월~12월 평균 주간 확정근무시간 추이, 부서 필터 적용 시 해당 부서 값만 표시' },
   trend: { title:'주별 52시간 근무자 비율 추이', body:'이번 달 각 주차마다 52시간 이상 근무한 인원의 비율과 인원수를 나타내며, 부서 필터 적용 시 각 점을 클릭하여 해당 인원 확인 가능' },
   deptRanking: { title:'부서별 평균 주간 확정근무시간', body:'특정 부서 선택 시 해당 부서와 사업부 전체 핑균 비교' },
   loadRanking: { title:'근무시간 현황', body:'특정 부서 선택시 해당 부서 인원 전체를 근무시간이 많은 순으로 확인 가능' },
@@ -1311,6 +1368,13 @@ function exportTeamHTML(){
   const sIdx = html.indexOf(sMarker);
   if(sIdx!==-1){
     html = html.slice(0,sIdx) + 'const EMBEDDED_ORG_STATS = ' + JSON.stringify(orgStats) + ';' + html.slice(sIdx+sMarker.length);
+  }
+
+  // 4) 월별 추이 값: 해당 부서만 남김 (타 부서·전체 값 제외)
+  const mStart = html.indexOf('/*MH_START*/'), mEnd = html.indexOf('/*MH_END*/');
+  if(mStart!==-1 && mEnd!==-1){
+    const only = JSON.stringify({ [team]: MONTHLY_HOURS[team] || [] });
+    html = html.slice(0,mStart) + '/*MH_START*/\nconst MONTHLY_HOURS = ' + only + ';\n' + html.slice(mEnd);
   }
 
   downloadHtml(html, `${team}_근무실적현황.html`);
