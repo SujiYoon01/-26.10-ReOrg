@@ -622,7 +622,7 @@ function renderLevelPyramidCard(containerId, rows, order, unitLabel, interactive
       return `<td class="hm-cell"${clk} style="background:${bg};color:${fg};${ring}${clk?'cursor:pointer;':''}"><b>${v}</b><span class="hm-pct"> ${Math.round(share*100)}%</span></td>`;
     }).join('');
     const hl = strong ? ' class="lbl hm-hl"' : ' class="lbl"';
-    const name = r.tip ? `<span class="hm-tip" title="${r.tip}">${r.label} ⓘ</span>` : r.label;
+    const name = r.label;
     return `<tr${strong?' class="hm-band"':''}><td${hl}>${name}</td>${cells}<td class="hm-total">${r.total}</td></tr>`;
   }).join('');
   const foot = `<tr class="hm-foot"><td class="lbl">합계</td>${order.map(lv=>`<td>${totals[lv]}<span class="hm-pct"> ${grand?Math.round(totals[lv]/grand*100):0}%</span></td>`).join('')}<td>${grand}</td></tr>`;
@@ -962,7 +962,7 @@ function renderDeptTable(pop){
   const mx=k=>Math.max(...teamRows.map(r=>r.st[k]));
   const bar=(v,m,c)=>`<td><div class="dt-bar"><div class="dt-fill${c||''}" style="width:${v}%"></div><div class="dt-val" style="font-weight:${v===m?800:600}">${v}%</div></div></td>`;
   const tr=(r,cls,attr)=>{
-    const head=`<tr${cls?` class="${cls}"`:''}${attr||''}><td class="lbl">${r.label===SPACE_BU?`<span class="hm-tip" title="${escH(r.names.join(', '))}">${r.label} ⓘ</span>`:r.label}</td><td class="dt-n">${r.st.n}</td>`;
+        const head=`<tr${cls?` class="${cls}"`:''}${attr||''}><td class="lbl">${r.label}</td><td class="dt-n">${r.st.n}</td>`;
     if(r.ne===0) return head+'<td>-</td>'.repeat(5)+'</tr>';
     const plain=r.m||!r.isTeam;
     return head+`<td>${f1(r.st.age)}세</td><td>${f1(r.st.ten)}년</td>${bar(r.st.phd,plain?-1:mx('phd'))}${bar(r.st.old,plain?-1:mx('old'))}${bar(r.st.jr,plain?-1:mx('jr'),' dt-jr')}</tr>`;
