@@ -176,9 +176,11 @@
   .hm-pct{ font-weight:500; font-size:10px; opacity:.85; }
   .hm-total{ font-weight:800; color:var(--dark) !important; }
   .hm-foot td{ font-weight:800; color:var(--dark); border-top:1px solid var(--border) !important; padding-top:10px; }
-  .hm-hl{ background:#14264A; border-radius:6px 0 0 6px; color:#fff !important; font-weight:800 !important; }
-  .hm-table td.hm-zero-hl{ background:#C3D1E8; color:#2F3F5C !important; }
-  .hm-table td.hm-total-hl{ background:#14264A; border-radius:6px; color:#fff !important; }
+  .hm-hl{ color:#1E3358 !important; font-weight:800 !important; }
+  .hm-band td{ position:relative; }
+  .hm-band td::after{ content:''; position:absolute; top:-3px; bottom:-3px; left:-2px; right:-2px; border-top:2px dashed #1E3358; border-bottom:2px dashed #1E3358; pointer-events:none; }
+  .hm-band td:first-child::after{ border-left:2px dashed #1E3358; }
+  .hm-band td:last-child::after{ border-right:2px dashed #1E3358; }
   .hm-tip{ cursor:help; border-bottom:1px dotted var(--sub); }
   .hm-legend{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; font-size:11px; color:var(--sub); margin:2px 0 8px; }
   .hm-legend i{ display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:4px; vertical-align:-2px; }
@@ -204,6 +206,7 @@
 .dt-bar{ position:relative; height:26px; border-radius:6px; background:#F3F6FB; }
 .dt-fill{ position:absolute; left:0; top:0; bottom:0; border-radius:6px; background:#C9DBF3; }
 .dt-val{ position:relative; line-height:26px; color:var(--dark); font-size:12px; }
+.dt-fill.dt-jr{ background:#6C8FC4; }
 .dt-foot td{ border-top:1px solid var(--border) !important; padding-top:10px; font-weight:800; color:var(--dark); }
 </style>
 </head>
@@ -372,6 +375,9 @@ const ORG_OVERRIDES = [
   { name:'임창훈', to:'대관지원팀' },
   { name:'방순일', to:'대관지원팀' }
 ];
+/* '우주사업부' 부서 소속 인원 (송성찬 사업부장 포함 8명). 인사이동이 있으면 이 목록을 수정하세요. */
+const SPACE_HQ_MEMBERS = ['송성찬','황혜원','최재각','박지예','김현국','송동호','김동민','김형태'];
+function isHqMember(r){ return SPACE_HQ_ORGS.includes((r[ORG_FIELD]||'').trim()) && SPACE_HQ_MEMBERS.includes((r['성명']||'').trim()); }
 function applyOrgOverrides(rows){
   rows.forEach(r=>{
     const name=(r['성명']||'').trim(), raw=(r[ORG_FIELD]||'').trim();
@@ -600,25 +606,24 @@ function renderLevelPyramidCard(containerId, rows, order, unitLabel, interactive
   if(!rows.length){ el.innerHTML = '<div class="empty-state">표시할 데이터가 없습니다</div>'; return; }
   __pyramidData[containerId] = { rows, order, unitLabel };
   const PAL=[['#F1F4F9','#3A4A66'],['#DCE4F0','#2F3F5C'],['#B7C7DF','#223455'],['#8CA3C7','#FFFFFF'],['#5E7BA8','#FFFFFF']];
-  const PAL_HL=[['#8CA3C7','#0B1730'],['#5E7BA8','#FFFFFF'],['#3F5F94','#FFFFFF'],['#2A4573','#FFFFFF'],['#14264A','#FFFFFF']];
   const binOf=sh=> sh<.10?0 : sh<.20?1 : sh<.30?2 : sh<.40?3 : 4;
   const names5=['10% 미만','10~20%','20~30%','30~40%','40% 이상'];
   const legend=`<div class="hm-legend"><b>행 내 비중</b>`+PAL.map((c,i)=>`<span><i style="background:${c[0]}"></i>${names5[i]}</span>`).join('')+`<span><i class="hm-ring"></i>가장 많은 레벨</span></div>`;
   const totals={}; order.forEach(lv=>totals[lv]=0); let grand=0;
   const body = rows.map(r=>{
     grand+=r.total; const mx=Math.max(...order.map(lv=>r.counts[lv]||0));
-    const strong = containerId==='buLevelPyramidContent' && r.label===SPACE_BU;   /* 사업부 비교의 우주사업부 행은 진한 색 */
+    const strong = containerId==='buLevelPyramidContent' && r.label===SPACE_BU;   /* 사업부 비교의 우주사업부 행은 점선 띠로 강조 */
     const cells = order.map(lv=>{
       const v=r.counts[lv]||0; totals[lv]+=v;
-      if(!v) return `<td class="hm-zero${strong?' hm-zero-hl':''}">-</td>`;
-      const share=r.total? v/r.total : 0; const [bg,fg]=(strong?PAL_HL:PAL)[binOf(share)];
+      if(!v) return '<td class="hm-zero">-</td>';
+      const share=r.total? v/r.total : 0; const [bg,fg]=PAL[binOf(share)];
       const ring = v===mx ? 'box-shadow:inset 0 0 0 2px rgba(16,24,40,.55);' : '';
       const clk = interactive && r.names && r.names[lv] ? ` onclick="showLevelNames(event,'${containerId}','${esc(r.label)}','${lv}')"` : '';
       return `<td class="hm-cell"${clk} style="background:${bg};color:${fg};${ring}${clk?'cursor:pointer;':''}"><b>${v}</b><span class="hm-pct"> ${Math.round(share*100)}%</span></td>`;
     }).join('');
     const hl = strong ? ' class="lbl hm-hl"' : ' class="lbl"';
     const name = r.tip ? `<span class="hm-tip" title="${r.tip}">${r.label} ⓘ</span>` : r.label;
-    return `<tr><td${hl}>${name}</td>${cells}<td class="hm-total${strong?' hm-total-hl':''}">${r.total}</td></tr>`;
+    return `<tr${strong?' class="hm-band"':''}><td${hl}>${name}</td>${cells}<td class="hm-total">${r.total}</td></tr>`;
   }).join('');
   const foot = `<tr class="hm-foot"><td class="lbl">합계</td>${order.map(lv=>`<td>${totals[lv]}<span class="hm-pct"> ${grand?Math.round(totals[lv]/grand*100):0}%</span></td>`).join('')}<td>${grand}</td></tr>`;
   el.innerHTML = legend + `<table class="tbl hm-table"><tr><th class="lbl" style="width:150px">${unitLabel}</th>${order.map(lv=>`<th>${LEVEL_LABELS[lv]}</th>`).join('')}<th>계</th></tr>${body}${foot}</table>`;
@@ -713,7 +718,7 @@ function markExecExcluded(){
 function renderLevelPyramid(active){
   const rows = [];
   /* 우주사업부(상위조직) 소속 : 임원 제외 */
-  const hqAll = state.curr.filter(r=>r['재직상태']==='재직' && SPACE_HQ_ORGS.includes((r[ORG_FIELD]||'').trim()));
+  const hqAll = state.curr.filter(r=>r['재직상태']==='재직' && isHqMember(r));
   if(hqAll.length){
     const counts={}; const names={}; let total=0;
     hqAll.filter(r=>!isExec(r)).forEach(r=>{
@@ -942,7 +947,11 @@ function renderDeptTable(pop){
   /* 인원 = 임원 포함 / 평균·비율 = 임원 제외 */
   const everyone=state.curr.filter(r=>r['재직상태']==='재직' && inSpaceAll(r));
   const orgIn=orgs=>r=>orgs.includes((r[ORG_FIELD]||'').trim());
-  const makeRow=(label,orgs,isTeam)=>{ const ne=pop.filter(orgIn(orgs)); return {label, isTeam, ne:ne.length, st:{...stat(ne), n:everyone.filter(orgIn(orgs)).length}}; };
+  const makeRow=(label,orgs,isTeam)=>{
+    const match=label===SPACE_BU ? isHqMember : orgIn(orgs);
+    const ne=pop.filter(match), all=everyone.filter(match);
+    return {label, isTeam, ne:ne.length, names:all.map(r=>(r['성명']||'').trim()), st:{...stat(ne), n:all.length}};
+  };
   /* 팀이 아닌 상위조직 소속 (해당 인원이 있을 때만 행 표시) */
   const UPPER_ROWS={ '직속조직':[[SPACE_BU,SPACE_HQ_ORGS],['제주우주센터',['제주우주센터']]], '우주연구소':[['우주연구소 소속',['우주연구소']]] };
   const groups=GROUP_ORDER.map(g=>({g, rows:[
@@ -951,12 +960,12 @@ function renderDeptTable(pop){
     ].filter(r=>r.st.n>0)})).filter(x=>x.rows.length);
   const teamRows=groups.flatMap(x=>x.rows).filter(r=>r.isTeam);
   const mx=k=>Math.max(...teamRows.map(r=>r.st[k]));
-  const bar=(v,m)=>`<td><div class="dt-bar"><div class="dt-fill" style="width:${v}%"></div><div class="dt-val" style="font-weight:${v===m?800:600}">${v}%</div></div></td>`;
+  const bar=(v,m,c)=>`<td><div class="dt-bar"><div class="dt-fill${c||''}" style="width:${v}%"></div><div class="dt-val" style="font-weight:${v===m?800:600}">${v}%</div></div></td>`;
   const tr=(r,cls,attr)=>{
-    const head=`<tr${cls?` class="${cls}"`:''}${attr||''}><td class="lbl">${r.label}</td><td class="dt-n">${r.st.n}</td>`;
+    const head=`<tr${cls?` class="${cls}"`:''}${attr||''}><td class="lbl">${r.label===SPACE_BU?`<span class="hm-tip" title="${escH(r.names.join(', '))}">${r.label} ⓘ</span>`:r.label}</td><td class="dt-n">${r.st.n}</td>`;
     if(r.ne===0) return head+'<td>-</td>'.repeat(5)+'</tr>';
     const plain=r.m||!r.isTeam;
-    return head+`<td>${f1(r.st.age)}세</td><td>${f1(r.st.ten)}년</td>${bar(r.st.phd,plain?-1:mx('phd'))}${bar(r.st.old,plain?-1:mx('old'))}${bar(r.st.jr,plain?-1:mx('jr'))}</tr>`;
+    return head+`<td>${f1(r.st.age)}세</td><td>${f1(r.st.ten)}년</td>${bar(r.st.phd,plain?-1:mx('phd'))}${bar(r.st.old,plain?-1:mx('old'))}${bar(r.st.jr,plain?-1:mx('jr'),' dt-jr')}</tr>`;
   };
   window.__dtOpen = window.__dtOpen || {};
   let body='';
@@ -1400,7 +1409,7 @@ const PART4_RETIREES = [
   { name:'황정섭', grade:'수석연구원', org:'위성탑재체3팀', leave:'2026-09-30' },
   { name:'채장수', grade:'전문위원', org:'우주연구소', leave:'2026-04-14' },
   { name:'백건우', grade:'전문연구원', org:'위성탑재체1팀', leave:'2026-06-30' },
-  { name:'김소정', grade:'', org:'대관지원팀', leave:'2026-10-12' },
+  { name:'김소정', grade:'사원', org:'대관지원팀', leave:'2026-10-12' },
   { name:'안효민', grade:'전문연구원', org:'차세대위성체계팀', leave:'2026-10-31' },
   { name:'강우준', grade:'연구원', org:'위성기계팀', leave:'2026-11-15' },
   { name:'신재우', grade:'사원', org:'우주생산팀', leave:'2026-11-30' },
