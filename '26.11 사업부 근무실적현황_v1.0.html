@@ -320,6 +320,12 @@ const MONTHLY_HOURS = {
 };
 /*MH_END*/
 
+/* ===== 완전 제외 인원 (부서 + 이름이 모두 일치하면 제외) ===== */
+/*EX_START*/
+const EXCLUDE_PERSONS = [ { dept:'우주사업전략팀', name:'이유현' } ];
+/*EX_END*/
+const isExcludedPerson = o => EXCLUDE_PERSONS.some(x => x.dept===o['부서명'] && x.name===o['이름']);
+
 /* ===== 상수 ===== */
 const EXEC_RANKS = ['상무','전무','부사장'];
 const EXCLUDE_DEPT = ['우주사업총괄','우주사업부','우주연구소','제주우주센터'];   /* 상위부서(부사장·사업부장·전무·연구소장·센터장) */
@@ -381,9 +387,18 @@ function parseCSV(text){
     header.forEach((h,idx)=>{ obj[h] = rows[r][idx]!==undefined ? rows[r][idx].trim() : ''; });
         if(NAME_DEPT_OVERRIDE[obj['이름']] && NAME_DEPT_OVERRIDE_FROM.includes(obj['부서명'])) obj['부서명'] = NAME_DEPT_OVERRIDE[obj['이름']];
         if(obj['사번']) obj['사번'] = String(obj['사번']).replace(/\s+/g,'').replace(/\.0+$/,'').replace(/^0+/,'');
+    if(isExcludedPerson(obj)) continue;
     data.push(obj);
   }
   return { data, fields:header };
+}
+
+/* 저장 파일에 남지 않도록 CSV 원문에서도 제외 인원 행을 삭제 */
+function stripExcluded(text){
+  if(!EXCLUDE_PERSONS.some(x=>text.includes(x.name))) return text;
+  const { data, fields } = parseCSV(text);
+  const esc = v => { const t=String(v??''); return /[",\n\t]/.test(t) ? `"${t.replace(/"/g,'""')}"` : t; };
+  return [fields, ...data.map(r=>fields.map(h=>r[h]))].map(a=>a.map(esc).join(',')).join('\r\n');
 }
 
 function showError(msg){ const el=document.getElementById('errorBanner'); el.textContent=msg; el.style.display='block'; }
@@ -466,7 +481,7 @@ document.getElementById('prevFileInput').addEventListener('change', (e)=>{
     if(missing.length>0){ alert(`전월 CSV에서 다음 열을 찾지 못했습니다: ${missing.join(', ')}`); return; }
     PREV_RAW_ROWS = parsed.data.filter(r=>r['사번']);
     PREV_RAW_ROWS.forEach(r=>{ if(DEPT_MERGE[r['부서명']]) r['부서명']=DEPT_MERGE[r['부서명']]; });
-    PREV_CSV_TEXT = text;
+    PREV_CSV_TEXT = stripExcluded(text);
     document.getElementById('prevDataStatus').textContent = `전월 비교 데이터: ${file.name}`;
     render();
   };
@@ -474,7 +489,7 @@ document.getElementById('prevFileInput').addEventListener('change', (e)=>{
 });
 
 function loadFromText(text, label){
-  CURRENT_CSV_TEXT = text;
+  CURRENT_CSV_TEXT = stripExcluded(text);
   const parsed = parseCSV(text);
   RAW_ROWS = parsed.data.filter(r => r['사번']);
   RAW_ROWS.forEach(r=>{ if(DEPT_MERGE[r['부서명']]) r['부서명'] = DEPT_MERGE[r['부서명']]; });
@@ -1377,6 +1392,10 @@ function exportTeamHTML(){
     html = html.slice(0,mStart) + '/*MH_START*/\nconst MONTHLY_HOURS = ' + only + ';\n' + html.slice(mEnd);
   }
 
+  // 5) 팀장님 전달본에는 제외 인원 이름이 코드에 남지 않도록 비움 (데이터는 이미 삭제된 상태)
+  const eStart = html.indexOf('/*EX_START*/'), eEnd = html.indexOf('/*EX_END*/');
+  if(eStart!==-1 && eEnd!==-1) html = html.slice(0,eStart) + '/*EX_START*/\nconst EXCLUDE_PERSONS = [];\n' + html.slice(eEnd);
+
   downloadHtml(html, `${team}_근무실적현황.html`);
 }
 function downloadHtml(html, filename){
@@ -1406,7 +1425,7 @@ if(EMBEDDED_PREV_CSV.trim()){
   const parsedPrev = parseCSV(EMBEDDED_PREV_CSV);
   PREV_RAW_ROWS = parsedPrev.data.filter(r=>r['사번']);
   PREV_RAW_ROWS.forEach(r=>{ if(DEPT_MERGE[r['부서명']]) r['부서명']=DEPT_MERGE[r['부서명']]; });
-  PREV_CSV_TEXT = EMBEDDED_PREV_CSV;
+  PREV_CSV_TEXT = stripExcluded(EMBEDDED_PREV_CSV);
   document.getElementById('prevDataStatus').textContent = '전월 비교 데이터: 내장된 데이터';
   render();
 }
