@@ -1,6 +1,1 @@
-=IF(OR(ISNUMBER(SEARCH({"기계항공","항공우주및기계"},D2))),"기계",
-IF(ISNUMBER(SEARCH("전자계산",D2)),"SW·컴퓨터·정보",
-IF(OR(ISNUMBER(SEARCH({"전자","전기","전파","통신","전력","반도체","제어"},D2))),"전자·전기·통신",
-IF(OR(ISNUMBER(SEARCH({"항공우주","우주항공","항공공학","항공정비","천문","우주과학","인공위성","우주 지질","우주지질","Satellite"},D2))),"항공우주",
-IF(OR(ISNUMBER(SEARCH({"기계","메카트로닉스","기전","자동차","정밀","조선","냉동공조","해양시스템","Mechanical"},D2))),"기계",
-IF(OR(ISNUMBER(SEARCH({"컴퓨터","소프트웨어","전산","정보공학","정보시스템"},D2))),"SW·컴퓨터·정보","기타"))))))
+    const head=`<tr${cls?` class="${cls}"`:''}${attr||''}><td class="lbl">${r.label}</td><td class="dt-n">${r.st.n}</td>`;
